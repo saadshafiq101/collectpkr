@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -44,6 +44,12 @@ export default function Admin() {
   const { toast } = useToast();
   const [activeSection, setActiveSection] = useState<ActiveSection>("users");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("admin_auth")) {
+      setLocation("/admin/login");
+    }
+  }, [setLocation]);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -174,7 +180,7 @@ export default function Admin() {
         {/* Logout */}
         <div className="px-3 py-4" style={{ borderTop: "1px solid hsl(var(--border))" }}>
           <button
-            onClick={() => setLocation("/")}
+            onClick={() => { sessionStorage.removeItem("admin_auth"); setLocation("/admin/login"); }}
             data-testid="button-admin-logout"
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all hover:opacity-80"
             style={{ color: "hsl(var(--muted-foreground))" }}
