@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "8_mkjuTZ8FEHreb0LjG-t"
+uri = "file://collectpkr_source.zip"
+type = "unspecified"
+title = "CollectPKR Source Code"
