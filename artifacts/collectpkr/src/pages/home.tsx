@@ -44,12 +44,16 @@ export default function Home() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="outline" className="hidden sm:inline-flex border-primary/50 text-primary hover:bg-primary/10 hover:text-primary" data-testid="button-login">
-              Login
-            </Button>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold" data-testid="button-register">
-              Register
-            </Button>
+            <Link href="/login" data-testid="link-login">
+              <Button variant="outline" className="hidden sm:inline-flex border-primary/50 text-primary hover:bg-primary/10 hover:text-primary" data-testid="button-login">
+                Login
+              </Button>
+            </Link>
+            <Link href="/register" data-testid="link-register">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold" data-testid="button-register">
+                Register
+              </Button>
+            </Link>
           </div>
         </div>
       </nav>
@@ -85,11 +89,19 @@ export default function Home() {
               </motion.p>
               
               <motion.div variants={fadeIn} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-hero-get-started">
-                  Get Started Now
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-                <Button size="lg" variant="outline" className="w-full sm:w-auto h-14 px-8 text-lg border-white/20 text-white hover:bg-white/5" data-testid="button-hero-learn-more">
+                <Link href="/register" data-testid="link-hero-register">
+                  <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-hero-get-started">
+                    Get Started Now
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full sm:w-auto h-14 px-8 text-lg border-white/20 text-white hover:bg-white/5"
+                  data-testid="button-hero-learn-more"
+                  onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}
+                >
                   How it works
                 </Button>
               </motion.div>
@@ -274,9 +286,11 @@ export default function Home() {
           <p className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto">
             Join thousands of Pakistanis who are already growing their wealth with CollectPKR.
           </p>
-          <Button size="lg" className="h-14 px-10 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-bottom-cta">
-            Create Free Account
-          </Button>
+          <Link href="/register" data-testid="link-bottom-cta">
+            <Button size="lg" className="h-14 px-10 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-bottom-cta">
+              Create Free Account
+            </Button>
+          </Link>
         </div>
       </section>
 
