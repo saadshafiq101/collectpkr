@@ -18,25 +18,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { getAdminUsers, adminChangePassword, type AdminUser } from "@/lib/api";
 
-type User = {
-  id: number;
-  username: string;
-  email: string;
-  whatsapp: string;
-  joinedAt: string;
-  status: "active" | "inactive";
-};
-
-const MOCK_USERS: User[] = [
-  { id: 1, username: "ali_raza", email: "ali.raza@gmail.com", whatsapp: "+923001234567", joinedAt: "2026-05-10", status: "active" },
-  { id: 2, username: "sana_khan", email: "sana.khan@outlook.com", whatsapp: "+923121234567", joinedAt: "2026-05-12", status: "active" },
-  { id: 3, username: "bilal123", email: "bilal123@yahoo.com", whatsapp: "+923451234567", joinedAt: "2026-05-13", status: "inactive" },
-  { id: 4, username: "fatima_noor", email: "fatima.noor@gmail.com", whatsapp: "+923331234567", joinedAt: "2026-05-14", status: "active" },
-  { id: 5, username: "usman_tariq", email: "usman.tariq@hotmail.com", whatsapp: "+923211234567", joinedAt: "2026-05-15", status: "active" },
-  { id: 6, username: "zara_malik", email: "zara.malik@gmail.com", whatsapp: "+923011234567", joinedAt: "2026-05-16", status: "inactive" },
-];
-
+type User = AdminUser;
 type ActiveSection = "dashboard" | "users";
 
 export default function Admin() {
@@ -44,12 +28,8 @@ export default function Admin() {
   const { toast } = useToast();
   const [activeSection, setActiveSection] = useState<ActiveSection>("users");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    if (!sessionStorage.getItem("admin_auth")) {
-      setLocation("/admin/login");
-    }
-  }, [setLocation]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -58,7 +38,26 @@ export default function Admin() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
-  const filteredUsers = MOCK_USERS.filter(
+  useEffect(() => {
+    if (!sessionStorage.getItem("admin_auth")) {
+      setLocation("/admin/login");
+      return;
+    }
+    fetchUsers();
+  }, [setLocation]);
+
+  async function fetchUsers() {
+    setLoadingUsers(true);
+    const { data, error } = await getAdminUsers();
+    if (error) {
+      toast({ title: "Error", description: error, variant: "destructive" });
+    } else {
+      setUsers(data?.users ?? []);
+    }
+    setLoadingUsers(false);
+  }
+
+  const filteredUsers = users.filter(
     (u) =>
       u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -77,7 +76,7 @@ export default function Admin() {
     setEditingUser(null);
   }
 
-  function handleSavePassword(e: React.FormEvent) {
+  async function handleSavePassword(e: React.FormEvent) {
     e.preventDefault();
     if (!newPassword || !confirmPassword) {
       toast({ title: "Error", description: "Please fill both fields.", variant: "destructive" });
@@ -92,11 +91,14 @@ export default function Admin() {
       return;
     }
     setSavingPassword(true);
-    setTimeout(() => {
-      setSavingPassword(false);
-      closeEdit();
-      toast({ title: "Password Updated", description: `Password changed for ${editingUser?.username}.` });
-    }, 1000);
+    const { error } = await adminChangePassword(editingUser!.id, newPassword);
+    setSavingPassword(false);
+    if (error) {
+      toast({ title: "Error", description: error, variant: "destructive" });
+      return;
+    }
+    closeEdit();
+    toast({ title: "Password Updated", description: `Password changed for ${editingUser?.username}.` });
   }
 
   const navItems = [
@@ -296,7 +298,7 @@ export default function Admin() {
                         </td>
                         <td className="px-5 py-4" style={{ color: "hsl(var(--foreground))" }}>{user.email}</td>
                         <td className="px-5 py-4" style={{ color: "hsl(var(--foreground))" }}>{user.whatsapp}</td>
-                        <td className="px-5 py-4 text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>{user.joinedAt}</td>
+                        <td className="px-5 py-4 text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>{new Date(user.createdAt).toLocaleDateString()}</td>
                         <td className="px-5 py-4">
                           <span
                             className="px-2 py-1 rounded-full text-xs font-semibold"
@@ -383,7 +385,7 @@ export default function Admin() {
                         </div>
                         <div className="flex gap-2">
                           <span style={{ color: "hsl(var(--muted-foreground))" }} className="w-20 flex-shrink-0">Joined</span>
-                          <span style={{ color: "hsl(var(--foreground))" }}>{user.joinedAt}</span>
+                          <span style={{ color: "hsl(var(--foreground))" }}>{new Date(user.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
                     </CardContent>
@@ -409,9 +411,9 @@ export default function Admin() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                 {[
-                  { label: "Total Users", value: MOCK_USERS.length },
-                  { label: "Active Users", value: MOCK_USERS.filter(u => u.status === "active").length },
-                  { label: "Inactive Users", value: MOCK_USERS.filter(u => u.status === "inactive").length },
+                  { label: "Total Users", value: users.length },
+                  { label: "Active Users", value: users.filter(u => u.status === "active").length },
+                  { label: "Inactive Users", value: users.filter(u => u.status === "inactive").length },
                 ].map(({ label, value }) => (
                   <Card key={label} style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
                     <CardContent className="p-5">

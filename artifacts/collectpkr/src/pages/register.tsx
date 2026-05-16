@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { register } from "@/lib/api";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -24,7 +25,7 @@ export default function Register() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.username || !form.email || !form.password || !form.whatsapp) {
       toast({ title: "Error", description: "Please fill in all fields.", variant: "destructive" });
@@ -39,10 +40,14 @@ export default function Register() {
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setLocation("/dashboard");
-    }, 1200);
+    const whatsapp = form.whatsapp.startsWith("+") ? form.whatsapp : `+92${form.whatsapp}`;
+    const { error } = await register({ ...form, whatsapp });
+    setIsLoading(false);
+    if (error) {
+      toast({ title: "Registration Failed", description: error, variant: "destructive" });
+      return;
+    }
+    setLocation("/dashboard");
   }
 
   return (

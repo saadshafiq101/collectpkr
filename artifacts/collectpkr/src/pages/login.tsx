@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { login } from "@/lib/api";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -19,17 +20,20 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.identifier || !form.password) {
       toast({ title: "Error", description: "Please fill in all fields.", variant: "destructive" });
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setLocation("/dashboard");
-    }, 1000);
+    const { error } = await login({ identifier: form.identifier, password: form.password });
+    setIsLoading(false);
+    if (error) {
+      toast({ title: "Login Failed", description: error, variant: "destructive" });
+      return;
+    }
+    setLocation("/dashboard");
   }
 
   return (
